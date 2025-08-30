@@ -12,12 +12,14 @@ def run_python_file(working_directory, file_path, args=[]):
             return f'Error: File "{file_path}" not found.'        
         if not file_path.endswith('.py'):
             return f'Error: "{file_path}" is not a Python file.'
-        completed_process = subprocess.run(['python3', absolute_path] + args, check=True, timeout=30, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        
+        completed_process = subprocess.run(['python3', absolute_path] + args, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+        
         if completed_process.returncode != 0:
             return f'Process exited with code {completed_process.returncode}'
-        if len(completed_process.stdout.decode()) == 0:
+        if len(completed_process.stdout) == 0 and len(completed_process.stderr) == 0:
             return 'No output produced.'
-        return f'STDOUT:\n{completed_process.stdout.decode()} STDERR:\n{completed_process.stderr.decode()}'
+        return f'STDOUT:\n{completed_process.stdout} STDERR:\n{completed_process.stderr}'
     except Exception as e:
         return f'Error: executing Python file: {e}'
     

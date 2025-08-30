@@ -3,10 +3,13 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from functions.get_files_info import schema_get_files_info
-from functions.run_python import schema_run_python_file
-from functions.write_file import schema_write_file
-from functions.get_file_content import schema_get_file_content
+from functions import (
+    schema_get_file_content,
+    schema_get_files_info,
+    schema_run_python_file,
+    schema_write_file,
+    call_function
+)
 
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
@@ -60,7 +63,13 @@ result = client.models.generate_content(
 
 if result.function_calls:
     for function_call in result.function_calls:
-        print(f"Calling function: {function_call.name}({function_call.args})")
+        function_result = call_function(function_call, verbose=verbose)
+        parts = function_result.parts if function_result.parts else []
+        if (len(parts) == 0 or parts[0].function_response is None or
+            parts[0].function_response.response is None):
+            raise Exception("Fatal Exception")
+        elif verbose:
+            print(f"-> {parts[0].function_response.response['result']}")
 else:
     print(result.text)
 metadata = result.usage_metadata
